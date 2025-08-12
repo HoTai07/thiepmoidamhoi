@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Cache control meta tags -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản Lý Khách Mời - Thiệp Cưới</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E❤️%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E❤️%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/admin-style.css?v=1.0.1754973628889" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js?v=1.0.1754973628889"></script>
+  <script type="module" src="/js/admin.js?v=1.0.1754973628889"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>💒 Quản Lý Khách Mời</h1>
+      <p>Thêm và quản lý danh sách khách mời dự lễ cưới</p>
+    </header>
+
+    <div class="add-guest-section">
+      <h2>➕ Thêm Khách Mời Mới</h2>
+      <form id="addGuestForm">
+        <div class="form-group">
+          <label for="guestName">Tên khách mời:</label>
+          <input type="text" id="guestName" placeholder="Nhập tên khách mời" required>
+        </div>
+        <div class="form-group">
+          <label for="guestPhone">Số điện thoại (tùy chọn):</label>
+          <input type="tel" id="guestPhone" placeholder="Nhập số điện thoại">
+        </div>
+        <div class="form-group">
+          <label for="guestNote">Ghi chú (tùy chọn):</label>
+          <textarea id="guestNote" placeholder="Ghi chú về khách mời"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="guestRelationship">Quan hệ (tùy chọn):</label>
+          <select id="guestRelationship">
+            <option value="">Chọn quan hệ</option>
+            <option value="cô">Cô</option>
+            <option value="dì">Dì</option>
+            <option value="chú">Chú</option>
+            <option value="bác">Bác</option>
+            <option value="bạn">Bạn</option>
+            <option value="anh">Anh</option>
+            <option value="chị">Chị</option>
+            <option value="em">Em</option>
+            <option value="ông">Ông</option>
+            <option value="bà">Bà</option>
+            <option value="cậu">Cậu</option>
+            <option value="mợ">Mợ</option>
+            <option value="thím">Thím</option>
+            <option value="cô giáo">Cô giáo</option>
+            <option value="thầy">Thầy</option>
+            <option value="đồng nghiệp">Đồng nghiệp</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="guestFamilySide">Gia đình bên (tùy chọn):</label>
+          <select id="guestFamilySide">
+            <option value="">Chọn gia đình bên</option>
+            <option value="nội">Bên Nội</option>
+            <option value="ngoại">Bên Ngoại</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary">➕ Thêm Khách Mời</button>
+      </form>
+    </div>
+
+    <div class="add-guest-section" style="margin-top: 24px;">
+      <h2>📥 Nhập Danh Sách Từ Excel</h2>
+      <div class="form-group" style="display:flex; gap: 12px; align-items:center; flex-wrap: wrap;">
+        <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" />
+        <button type="button" id="importExcelBtn" class="btn-primary">📥 Nhập Danh Sách</button>
+      </div>
+      <p style="color:#718096; font-size: 14px; margin-top: 8px;">Định dạng cột: <strong>Họ tên</strong>, <strong>Số điện thoại</strong> (tùy chọn), <strong>Ghi chú</strong> (tùy chọn), <strong>Quan hệ</strong> (tùy chọn), <strong>Gia đình bên</strong> (tùy chọn). Hàng đầu tiên là tiêu đề.</p>
+      <p style="color:#e53e3e; font-size: 12px; margin-top: 4px;">💡 <strong>Lưu ý:</strong> Tên cột phải chính xác: "Quan hệ", "Gia đình bên" (hoặc "Gia đình bên", "Gia dinh ben")</p>
+      <div id="importResult" style="margin-top:8px; color:#4A5568;"></div>
+    </div>
+
+    <div class="guest-list-section">
+      <h2>📋 Danh Sách Khách Mời</h2>
+      <div class="search-box">
+        <input type="text" id="searchGuest" placeholder="🔍 Tìm kiếm khách mời...">
+      </div>
+      <div id="guestList" class="guest-list">
+        <!-- Danh sách khách mời sẽ được load ở đây -->
+      </div>
+      <div class="danger-actions" style="margin-top: 20px; text-align: center;">
+        <button id="deleteAllGuestsBtn" class="btn-danger" style="font-size: 16px; padding: 12px 24px;">
+          🗑️ Xóa Tất Cả Khách Mời
+        </button>
+        <p style="color: #e53e3e; font-size: 14px; margin-top: 8px;">
+          ⚠️ Hành động này không thể hoàn tác!
+        </p>
+      </div>
+    </div>
+
+    <div class="stats-section">
+      <h2>📊 Thống Kê</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-number" id="totalGuests">0</span>
+          <span class="stat-label">Tổng khách mời</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="attendedGuests">0</span>
+          <span class="stat-label">Đã tham dự</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="nộiGuests">0</span>
+          <span class="stat-label">Bên Nội</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="ngoạiGuests">0</span>
+          <span class="stat-label">Bên Ngoại</span>
+        </div>
+      </div>
+      
+    </div>
+
+    <div class="admin-links">
+      <a href="dashboard" class="btn-admin">🏠 Dashboard</a>
+    </div>
+  </div>
+
+  <!-- Modal xác nhận xóa -->
+  <div id="deleteModal" class="modal">
+    <div class="modal-content">
+      <h3>🗑️ Xác nhận xóa</h3>
+      <p>Bạn có chắc chắn muốn xóa khách mời này?</p>
+      <div class="modal-actions">
+        <button id="confirmDelete" class="btn-danger">Xóa</button>
+        <button id="cancelDelete" class="btn-secondary">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal sửa khách mời -->
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <h3>✏️ Sửa Thông Tin Khách Mời</h3>
+      <form id="editGuestForm">
+        <div class="form-group">
+          <label for="editGuestName">Tên khách mời:</label>
+          <input type="text" id="editGuestName" placeholder="Nhập tên khách mời" required>
+        </div>
+        <div class="form-group">
+          <label for="editGuestPhone">Số điện thoại:</label>
+          <input type="tel" id="editGuestPhone" placeholder="Nhập số điện thoại">
+        </div>
+        <div class="form-group">
+          <label for="editGuestNote">Ghi chú:</label>
+          <textarea id="editGuestNote" placeholder="Ghi chú về khách mời"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="editGuestRelationship">Quan hệ:</label>
+          <select id="editGuestRelationship">
+            <option value="">Chọn quan hệ</option>
+            <option value="cô">Cô</option>
+            <option value="dì">Dì</option>
+            <option value="chú">Chú</option>
+            <option value="bác">Bác</option>
+            <option value="bạn">Bạn</option>
+            <option value="anh">Anh</option>
+            <option value="chị">Chị</option>
+            <option value="em">Em</option>
+            <option value="ông">Ông</option>
+            <option value="bà">Bà</option>
+            <option value="cậu">Cậu</option>
+            <option value="mợ">Mợ</option>
+            <option value="thím">Thím</option>
+            <option value="cô giáo">Cô giáo</option>
+            <option value="thầy">Thầy</option>
+            <option value="đồng nghiệp">Đồng nghiệp</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="editGuestFamilySide">Gia đình bên:</label>
+          <select id="editGuestFamilySide">
+            <option value="">Chọn gia đình bên</option>
+            <option value="nội">Bên Nội</option>
+            <option value="ngoại">Bên Ngoại</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="editGuestStatus">Trạng thái:</label>
+          <select id="editGuestStatus">
+            <option value="pending">Chưa xác nhận</option>
+            <option value="confirmed">Đã tham dự</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary">💾 Lưu Thay Đổi</button>
+          <button type="button" id="cancelEdit" class="btn-secondary">Hủy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html> 
